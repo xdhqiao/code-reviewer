@@ -1,0 +1,23 @@
+stages:
+  - review
+
+ai_code_review:
+  stage: review
+  image: python:3.11-slim
+  variables:
+    DEEPSEEK_API_URL: "http://llm-review-agent.internal:9000/review/files"
+  script:
+    - pip install requests
+    - FILES=$(git diff --name-only origin/main...HEAD | grep -E "\.(py|c|cpp|cc|h|hpp)$" || true)
+    - |
+      if [ -n "$FILES" ]; then
+        python - <<PY
+import requests, json
+files = """$FILES""".splitlines()
+resp = requests.post("http://llm-review-agent.internal:9000/review/files", json={"files": files}, timeout=900)
+open("ai_review.json","w",encoding="utf-8").write(json.dumps(resp.json(), indent=2, ensure_ascii=False))
+PY
+    - echo "Saved ai_review.json"
+  artifacts:
+    paths:
+      - ai_review.json
