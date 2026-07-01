@@ -7,7 +7,7 @@ OLLAMA_URL = "http://localhost:11434/api/chat"
 MODEL = "deepseek-coder"
 TIMEOUT = 300
 
-def call_ollama(messages: List[Dict[str, Any]]) -> str:
+def call_ollama_plus(messages: List[Dict[str, Any]]) -> str:
     """
     兼容 Ollama 的 streaming (ndjson) 或 非 streaming JSON 输出，
     返回拼接后的完整 assistant 内容字符串。
